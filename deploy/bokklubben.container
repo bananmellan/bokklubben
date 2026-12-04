@@ -11,11 +11,13 @@ PublishPort=0.0.0.0:8080:8000
 Volume=bokklubben-data:/data
 AddHost=host.containers.internal:host-gateway
 Environment=SMTP_HOST=host.containers.internal
-Environment=SMTP_PORT=25
+Environment=SMTP_PORT=465
+Environment=SMTP_SSL=true
+Environment=SMTP_TLS_VERIFY=true
 Environment=SMTP_FROM=bokklubben@example.com
 # Environment=SMTP_USERNAME=
 # Environment=SMTP_PASSWORD=
-# Environment=SMTP_STARTTLS=true
+# Environment=SMTP_STARTTLS=true  # only for plain/STARTTLS (port 25/587), not with SMTP_SSL
 # Environment=SECRET_KEY=byt-ut-mot-en-lang-hemlighet
 # Environment=DEV_MODE=false
 

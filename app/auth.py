@@ -1,6 +1,7 @@
 import hmac
 import secrets
 import smtplib
+import ssl
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from functools import wraps
@@ -116,12 +117,22 @@ def send_code_email(member, code, club_name):
         f"{club_name}"
     )
     cfg = current_app.config
-    with smtplib.SMTP(cfg["SMTP_HOST"], cfg["SMTP_PORT"], timeout=cfg["SMTP_TIMEOUT"]) as smtp:
-        if cfg["SMTP_STARTTLS"]:
-            smtp.starttls()
+    if cfg["SMTP_TLS_VERIFY"]:
+        tls_context = ssl.create_default_context()
+    else:
+        tls_context = ssl._create_unverified_context()
+    if cfg["SMTP_SSL"]:
+        smtp = smtplib.SMTP_SSL(cfg["SMTP_HOST"], cfg["SMTP_PORT"], timeout=cfg["SMTP_TIMEOUT"], context=tls_context)
+    else:
+        smtp = smtplib.SMTP(cfg["SMTP_HOST"], cfg["SMTP_PORT"], timeout=cfg["SMTP_TIMEOUT"])
+    try:
+        if not cfg["SMTP_SSL"] and cfg["SMTP_STARTTLS"]:
+            smtp.starttls(context=tls_context)
         if cfg["SMTP_USERNAME"]:
             smtp.login(cfg["SMTP_USERNAME"], cfg["SMTP_PASSWORD"] or "")
         smtp.send_message(msg)
+    finally:
+        smtp.quit()
 
 
 def verify_code(email, code):

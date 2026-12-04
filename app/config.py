@@ -16,7 +16,9 @@ class Config:
     DEV_MODE = _bool(os.environ.get("DEV_MODE"), False)
 
     SMTP_HOST = os.environ.get("SMTP_HOST", "localhost")
-    SMTP_PORT = int(os.environ.get("SMTP_PORT", "25"))
+    SMTP_SSL = _bool(os.environ.get("SMTP_SSL"), False)
+    SMTP_TLS_VERIFY = _bool(os.environ.get("SMTP_TLS_VERIFY"), True)
+    SMTP_PORT = int(os.environ.get("SMTP_PORT", "465" if SMTP_SSL else "25"))
     SMTP_USERNAME = os.environ.get("SMTP_USERNAME") or None
     SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD") or None
     SMTP_STARTTLS = _bool(os.environ.get("SMTP_STARTTLS"), False)

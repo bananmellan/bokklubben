@@ -27,7 +27,7 @@ The image is published to GHCR by the GitHub Actions workflow in `.github/workfl
 
    The data (SQLite DB, uploaded avatars, secret key) then lives in the named volume at `~/.local/share/containers/storage/volumes/bokklubben-data/_data` and survives container recreation. If you prefer a bind mount for easy backups, replace the `Volume=` line with `Volume=/srv/bokklubben/data:/data:Z` and `mkdir -p /srv/bokklubben/data` first.
 
-2. Edit `~/.config/containers/systemd/bokklubben.container` and set at least `SMTP_FROM` (and `SMTP_HOST`/`SMTP_PORT` if your postfix is not reachable as `host.containers.internal:25`). Optional: `SECRET_KEY`, `SMTP_USERNAME`/`SMTP_PASSWORD`, `SMTP_STARTTLS`.
+2. Edit `~/.config/containers/systemd/bokklubben.container` and set at least `SMTP_FROM` (and `SMTP_HOST`/`SMTP_PORT` if your postfix is not reachable as `host.containers.internal:465`). The shipped quadlet uses **implicit TLS (SMTPS, port 465)**: `SMTP_SSL=true`, `SMTP_PORT=465`. For STARTTLS on 587 or plain 25 instead, set `SMTP_SSL=false`, the port, and `SMTP_STARTTLS=true` as needed. Optional: `SECRET_KEY`, `SMTP_USERNAME`/`SMTP_PASSWORD`, `SMTP_TLS_VERIFY` (set `false` only if your postfix uses a self-signed cert). On the postfix side, SMTPS/465 needs the `smtps` service enabled in `master.cf` with `-o smtpd_tls_wrappermode=yes`, and the container subnet (e.g. `172.16.10.0/24`) in `mynetworks` if it should relay to external recipients.
 
 3. Start it:
 
@@ -65,10 +65,12 @@ Data (SQLite database, uploaded avatars, secret key) lives in the mounted `/data
 | `DATA_DIR` | `/data` in the container | Where the SQLite DB, uploads and secret key live (mount a volume here) |
 | `SECRET_KEY` | generated and stored in `DATA_DIR` | Flask session signing key |
 | `SMTP_HOST` | `localhost` | SMTP server for login codes |
-| `SMTP_PORT` | `25` | SMTP port |
+| `SMTP_SSL` | `false` | Implicit TLS (SMTPS) — use port 465 |
+| `SMTP_PORT` | `465` if `SMTP_SSL` else `25` | SMTP port |
+| `SMTP_TLS_VERIFY` | `true` | Verify the server certificate (set `false` for self-signed) |
 | `SMTP_FROM` | `bokklubben@localhost` | Sender address |
 | `SMTP_USERNAME` / `SMTP_PASSWORD` | unset | Optional SMTP auth |
-| `SMTP_STARTTLS` | `false` | Use STARTTLS |
+| `SMTP_STARTTLS` | `false` | STARTTLS upgrade on plain connection (not with `SMTP_SSL`) |
 | `SMTP_TIMEOUT` | `10` | SMTP timeout (s) |
 | `DEV_MODE` | `false` | If `true`, login codes are shown on the verify page instead of emailed (for local testing) |
 | `MAX_AVATAR_BYTES` | `2097152` | Max profile picture size |
